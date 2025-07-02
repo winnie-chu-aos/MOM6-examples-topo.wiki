@@ -1,0 +1,74 @@
+This is my personal guide to compiling this version of MOM6-examples on the Princeton Tiger3 cluster. 
+
+
+### Warnings
+Working on a different cluster/computer would require you to have information about the available compiler and libraries to produce a makefile that describes how the model should be built. Alternatively, you can try using the autoconf feature of MOM6 (details in the [MOM6 workshop tutorial](https://www.youtube.com/watch?v=xuqjV1OYjbI) and [slides](https://www.marshallward.org/mom6workshop/build.html#/title-slide)), which conducts a series of tests to figure out the details of the makefile without requiring prior knowledge of the computing system you're working with.
+
+### Downloading and building the model
+Assuming you are working on the Tiger3 system and have access to the Princeton github, download the repository. Here, we are checking out the most recent stable version (liao25).
+```
+git clone --recursive git@github.com:PrincetonUniversity/MOM6-examples.git
+git checkout lrgroup/liao25
+git pull
+```
+If you wish to compile an **ocean_ice_bgc** configuration of MOM6, you can run the compilation script as-is,
+```
+./compile_mom6.sh
+```
+However, if you wish to run another configuration, e.g., **ocean_only**, you must change the variable `clab` in Line 45 in the compilation script (`compile_mom6.sh`) to the desired configuration before running.
+
+![image](https://github.com/user-attachments/assets/65a0934c-83f3-45a7-879f-c4ca3a6851c2)
+
+If the model has compiled successfully, you should get an executable called `ocean_ice_bgc` at this directory: `/MOM6-examples/build/intel/ocean_ice_bgc/repro/`. 
+
+In general, the executable will follow the format `/MOM6-examples/build/intel/<configuration>/repro/<configuration>`. 
+
+### Downloading necessary datasets
+LR group has the datasets already downloaded onto the cluster at `/scratch/gpfs/GEOCLIM/LRGROUP/datasets`. However, if you're like me and don't have access to this directory, you can download the datasets via the ftp link for the datasets corresponding to the GFDL version of MOM6-examples: [ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/](ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/).
+
+We must create a new directory `/datasets` and use the `wget` command to grab them from the ftp link. After unpacking the tar files, we can create a symbolic link to `.datasets`.
+```
+cd /MOM6-examples/
+mkdir datasets
+# download the datasets one by one (worked for me)
+wget ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/<filename.tgz>
+# alternatively, download everything at once (haven't tried it)
+wget -r --no-parent ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing
+# unpack each file!
+tar xzvf <filename.tgz>
+# once the files are downloaded, link them to the datasets
+ln -sf /MOM6-examples/datasets .datasets
+```
+
+### Testing the model out!
+Once we have built the model and compiled everything, we can run a simple example to check that it works. Let's try the `ocean_only/double_gyre` experiment, since it runs quickly. I've been told it's bad practice to run directly on the login node, so we will submit a slurm job for the double gyre. An introduction to slurm jobs can be found on the [Princeton Research Computing website](https://researchcomputing.princeton.edu/support/knowledge-base/slurm), but below is a basic template for the slurm script (`mom6-test.slurm`):
+```
+#!/bin/bash
+#SBATCH --job-name=double-gyre # create a short name for your job
+#SBATCH --nodes=1                # node count
+#SBATCH --ntasks=8               # total number of tasks across all nodes
+#SBATCH --cpus-per-task=1        # cpu-cores per task (>1 if multi-threaded tasks)
+#SBATCH --mem=8G                # total memory required
+#SBATCH --time=00:10:00          # total run time limit (HH:MM:SS)
+#SBATCH --mail-type=begin        # send email when job begins
+#SBATCH --mail-type=end          # send email when job ends
+
+module purge
+module load intel-tbb/2021.13
+module load intel-rt/2024.2
+module load intel/2024.2
+module load intel-oneapi/2024.2
+module load openmpi/oneapi-2024.2/4.1.6
+module load hdf5/oneapi-2024.2/openmpi-4.1.6/1.14.4
+module load netcdf/oneapi-2024.2/hdf5-1.14.4/openmpi-4.1.6/4.9.2
+
+mkdir -p RESTART
+srun ../../build/intel/ocean_only/repro/ocean_only
+```
+The first few lines specify the number of processors (8), the memory (8 GB), and the estimated time it takes to run (10 minutes-- realistically, less). To know how much memory and time to specify, you can guesstimate (my approach, sometimes faulty) or run a [scaling analysis](https://researchcomputing.princeton.edu/support/knowledge-base/scaling-analysis). However, the number of processors _must be consistent_ with the grid layout of the model, specified in the `MOM_input` file. 
+
+![image](https://github.com/user-attachments/assets/dc19bbb9-6b8d-4c31-bfa9-652286e5501e)
+
+In the `MOM_input` file of the double-gyre experiment, we see the layout is `2, 4`, which means the number of processors must be 2x4=8. Alternatively, you can change the layout to whatever size you want to match the number of processors you wish to use. 
+
+The rest of the slurm script is loading the appropriate libraries for running the executable. The final two lines create the `RESTART` directory, where the files to restart the model will be located, and run the ocean_only executable. 
