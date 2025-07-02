@@ -80,4 +80,4 @@ The first few lines specify the number of processors (8), the memory (8 GB), and
 
 In the `MOM_input` file of the double-gyre experiment, we see the layout is `2, 4`, which means the number of processors must be 2x4=8. Alternatively, you can change the layout to whatever size you want to match the number of processors you wish to use. 
 
-The rest of the slurm script is loading the appropriate libraries for running the executable. The final two lines create the `RESTART` directory, where the files to restart the model will be located, and run the ocean_only executable. 
+The rest of the slurm script is loading the appropriate libraries for running the executable. The final two lines create the `RESTART` directory, where the files to restart the model will be located, and run the `ocean_only` executable. 
