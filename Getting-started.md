@@ -90,4 +90,4 @@ sbatch mom6-test.slurm
 ```
 The `dos2unix` command simply converts the raw slurm script to a readable version for the computer. You only have to do this with new slurm files, i.e., files that were just created. After you do it once, it will stay in the readable format, even if you edit the slurm script further. 
 
-You can check if the run is successful by checking the slurm output (a file called `slurm-<jobid>.out`) for errors or by checking if the `RESTART` directory has been populated with the files needed to restart the model. More details on changing how the model runs and modifying the examples are included in the wiki page on running an experiment.
+You can check if the run is successful by checking the slurm output (a file called `slurm-<jobid>.out`) for errors or by checking if the `RESTART` directory has been populated with the files needed to restart the model. More details on changing how the model runs and modifying the examples are included in the [wiki page on running an experiment](https://github.com/winnie-chu-aos/MOM6-examples-topo/wiki/Running-an-experiment-%5Bseamount%5D).
