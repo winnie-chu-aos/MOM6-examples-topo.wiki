@@ -4,12 +4,12 @@ This is my personal guide to compiling this version of MOM6-examples on the Prin
 ### Warnings
 Working on a different cluster/computer would require you to have information about the available compiler and libraries to produce a makefile that describes how the model should be built. Alternatively, you can try using the autoconf feature of MOM6 (details in the [MOM6 workshop tutorial](https://www.youtube.com/watch?v=xuqjV1OYjbI) and [slides](https://www.marshallward.org/mom6workshop/build.html#/title-slide)), which conducts a series of tests to figure out the details of the makefile without requiring prior knowledge of the computing system you're working with.
 
+I had difficulty compiling the model using autoconf because of issues with MARBL, so I used instead a compile script provided by LR group, `compile_MOM6.sh`, which works on the Princeton Tiger3 cluster.
+
 ### Downloading and building the model
-Assuming you are working on the Tiger3 system and have access to the Princeton github, download the repository. Here, we are checking out the most recent stable version (liao25).
+First, we can clone this fork of MOM6-examples:
 ```
-git clone --recursive git@github.com:PrincetonUniversity/MOM6-examples.git
-git checkout lrgroup/liao25
-git pull
+git clone --recursive https://github.com/winnie-chu-aos/MOM6-examples-topo.git
 ```
 If you wish to compile an **ocean_ice_bgc** configuration of MOM6, you can run the compilation script as-is,
 ```
