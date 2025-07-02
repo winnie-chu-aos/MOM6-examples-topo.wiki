@@ -1,0 +1,1 @@
+Since we are focused on reproducing the ROMS idealized topography experiment, we will start by running the seamount example.
