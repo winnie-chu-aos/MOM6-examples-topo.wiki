@@ -32,12 +32,19 @@ We must then create a new directory `./datasets` and use the `wget` command to g
 cd /MOM6-examples-topo/
 mkdir datasets
 cd ./datasets
-# download the datasets one by one (worked for me)
-wget ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/<filename.tgz>
-# alternatively, download everything at once (haven't tried it)
-wget -r --no-parent ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing
-# unpack each file!
-tar xzvf <filename.tgz>
+
+# download the datasets and move them into the main datasets directory
+wget -r --no-parent ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/
+mv -v ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/* ./
+rm -r ftp.gfdl.noaa.gov
+
+# unpack each .tgz file
+for f in *.tgz; do 
+  d=`basename "$f" .tgz`
+  mkdir "$d"
+  (cd "$d" && tar xf "../$f")
+done
+
 # once the files are downloaded, link them to the datasets
 ln -sf /MOM6-examples-topo/datasets .datasets
 ```
