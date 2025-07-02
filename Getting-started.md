@@ -4,32 +4,34 @@ This is my personal guide to compiling this version of MOM6-examples on the Prin
 ### Warnings
 Working on a different cluster/computer would require you to have information about the available compiler and libraries to produce a makefile that describes how the model should be built. Alternatively, you can try using the autoconf feature of MOM6 (details in the [MOM6 workshop tutorial](https://www.youtube.com/watch?v=xuqjV1OYjbI) and [slides](https://www.marshallward.org/mom6workshop/build.html#/title-slide)), which conducts a series of tests to figure out the details of the makefile without requiring prior knowledge of the computing system you're working with.
 
-I had difficulty compiling the model using autoconf because of issues with MARBL, so I used instead a compile script provided by LR group, `compile_MOM6.sh`, which works on the Princeton Tiger3 cluster.
+I had difficulty compiling the model using autoconf because of issues with MARBL, so I instead a compile script provided by LR group, `compile_MOM6.sh` along with the makefile `tiger3-intel_openmpi.mk`, which specifies the compilers and libraries available on the Princeton Tiger3 cluster. In it, MARBL is explicitly specified in the `path_names` file that lists all the paths needed to build FMS and MOM6.
 
 ### Downloading and building the model
 First, we can clone this fork of MOM6-examples:
 ```
 git clone --recursive https://github.com/winnie-chu-aos/MOM6-examples-topo.git
+cd MOM6-examples-topo
 ```
-If you wish to compile an **ocean_ice_bgc** configuration of MOM6, you can run the compilation script as-is,
+If you wish to compile an **ocean_only** configuration of MOM6, you can run the compilation script as-is,
 ```
 ./compile_mom6.sh
 ```
-However, if you wish to run another configuration, e.g., **ocean_only**, you must change the variable `clab` in Line 45 in the compilation script (`compile_mom6.sh`) to the desired configuration before running.
+However, if you wish to run another configuration, e.g., **ocean_ice_bgc**, you must change the variable `clab` in Line 45 in the compilation script (`compile_mom6.sh`) to the desired configuration before running.
 
 ![image](https://github.com/user-attachments/assets/65a0934c-83f3-45a7-879f-c4ca3a6851c2)
 
-If the model has compiled successfully, you should get an executable called `ocean_ice_bgc` at this directory: `/MOM6-examples/build/intel/ocean_ice_bgc/repro/`. 
+For me, the compilation took ~10 minutes. If the model has compiled successfully, you should get an executable called `ocean_only` at this directory: `/MOM6-examples/build/intel/ocean_ice_bgc/repro/`. 
 
-In general, the executable will follow the format `/MOM6-examples/build/intel/<configuration>/repro/<configuration>`. 
+In general, the executable will follow the format `MOM6-examples-topo/build/intel/<configuration>/repro/<configuration>` if you are using the compilation script. 
 
 ### Downloading necessary datasets
-LR group has the datasets already downloaded onto the cluster at `/scratch/gpfs/GEOCLIM/LRGROUP/datasets`. However, if you're like me and don't have access to this directory, you can download the datasets via the ftp link for the datasets corresponding to the GFDL version of MOM6-examples: [ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/](ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/).
+You can download the datasets via the ftp link for the datasets corresponding to the GFDL version of MOM6-examples: [ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/](ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/).
 
-We must create a new directory `/datasets` and use the `wget` command to grab them from the ftp link. After unpacking the tar files, we can create a symbolic link to `.datasets`.
+We must then create a new directory `./datasets` and use the `wget` command to grab them from the ftp link. After unpacking the tar files, we can add a symbolic link to `.datasets`.
 ```
-cd /MOM6-examples/
+cd /MOM6-examples-topo/
 mkdir datasets
+cd ./datasets
 # download the datasets one by one (worked for me)
 wget ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing/<filename.tgz>
 # alternatively, download everything at once (haven't tried it)
@@ -37,7 +39,7 @@ wget -r --no-parent ftp://ftp.gfdl.noaa.gov/perm/Alistair.Adcroft/MOM6-testing
 # unpack each file!
 tar xzvf <filename.tgz>
 # once the files are downloaded, link them to the datasets
-ln -sf /MOM6-examples/datasets .datasets
+ln -sf /MOM6-examples-topo/datasets .datasets
 ```
 
 ### Testing the model out!
