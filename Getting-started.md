@@ -4,7 +4,7 @@ This is my personal guide to compiling this version of MOM6-examples on the Prin
 ### Warnings
 Working on a different cluster/computer would require you to have information about the available compiler and libraries to produce a makefile that describes how the model should be built. Alternatively, you can try using the autoconf feature of MOM6 (details in the [MOM6 workshop tutorial](https://www.youtube.com/watch?v=xuqjV1OYjbI) and [slides](https://www.marshallward.org/mom6workshop/build.html#/title-slide)), which conducts a series of tests to figure out the details of the makefile without requiring prior knowledge of the computing system you're working with.
 
-I had difficulty compiling the model using autoconf because of issues with MARBL, so I instead a compile script provided by LR group, `compile_MOM6.sh` along with the makefile `tiger3-intel_openmpi.mk`, which specifies the compilers and libraries available on the Princeton Tiger3 cluster. In it, MARBL is explicitly specified in the `path_names` file that lists all the paths needed to build FMS and MOM6.
+I had difficulty compiling the model using autoconf because of issues with MARBL, so I instead a compile script provided by LR group, `compile_MOM6.sh` and makefile `tiger3-intel_openmpi.mk`, which specifies the compilers and libraries available on the Princeton Tiger3 cluster. In it, MARBL is explicitly specified in the `path_names` file that lists all the paths needed to build FMS and MOM6.
 
 ### Downloading and building the model
 First, we can clone this fork of MOM6-examples:
