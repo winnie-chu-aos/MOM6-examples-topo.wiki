@@ -1,1 +1,3 @@
-Since we are focused on reproducing the ROMS idealized topography experiment, we will start by running the seamount example.
+Since we are focused on reproducing the UCLA-ROMS idealized topography experiment, we will start by running the seamount example. The seamount has been written as a MOM6 module called "seamount initialization" ([Github](https://github.com/NOAA-GFDL/MOM6/blob/ad6f2185453917c02dbfd4c5cfe3f5a47723aa7e/src/user/seamount_initialization.F90), [documentation](https://mom6.readthedocs.io/en/main/api/generated/modules/seamount_initialization.html#f/seamount_initialization)). The seamount is a "Gaussian bump for spontaneous motion test case."
+
+We must modify the seamount first to be the 'tanh' shape used in ROMS.
