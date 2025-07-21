@@ -25,9 +25,16 @@ module load netcdf/oneapi-2024.2/hdf5-1.14.4/openmpi-4.1.6/4.9.2
 mkdir -p RESTART
 srun ../../../build/intel/ocean_only/repro/ocean_only
 ```
-We use `srun` here instead of `mpirun` because `srun` is recommended for our machine. The path after `srun` points to the `ocean_only` executable which starts MOM6. There aren't many commands in the slurm script because the files and instructions for MOM6 are included in the seamount directory. 
+We use `srun` here instead of `mpirun` because `srun` is recommended for our machine. The path after `srun` points to the `ocean_only` executable which starts MOM6. 
 
-Below is a basic description of the different files and how to modify them (see the [CEFI-regional-MOM6 wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/InputsOutputs.html) for more details).
+To submit the slurm job, navigate to the seamount directory in your terminal. Then you can submit the job:
+```
+cd /MOM6-examples-topo/ocean_only/seamount/sigma/
+dos2unix seamount.slurm # only the first time you run a new slurm
+sbatch seamount.slurm
+```
+
+There aren't many commands in the slurm script because the files and instructions for MOM6 are included in the seamount directory. Below is a basic description of the different files and how to modify them (see the [CEFI-regional-MOM6 wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/InputsOutputs.html) for more details).
 
 **Specifying diagnostics and output filenames: `diag_table`**
 
