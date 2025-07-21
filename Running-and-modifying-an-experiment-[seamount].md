@@ -25,6 +25,35 @@ module load netcdf/oneapi-2024.2/hdf5-1.14.4/openmpi-4.1.6/4.9.2
 mkdir -p RESTART
 srun ../../../build/intel/ocean_only/repro/ocean_only
 ```
-We use `srun` here instead of `mpirun` because `srun` is recommended for our machine. The path after `srun` points to the `ocean_only` executable which starts MOM6.
+We use `srun` here instead of `mpirun` because `srun` is recommended for our machine. The path after `srun` points to the `ocean_only` executable which starts MOM6. There aren't many commands in the slurm script because the files and instructions for MOM6 are included in the seamount directory. Below is a basic description of the different files and how to modify them (see the [CEFI-regional-MOM6 wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/InputsOutputs.html) for more details).
 
-We don't need to include many commands in the slurm script because the files and instructions for MOM6 are included in the seamount directory. 
+**Specifying diagnostics and output filenames: `diag_table`**
+
+The `diag_table` is where we can control which diagnostics the model outputs and temporal output frequency. The top of the `diag_table` file is mandatory and specifies the title and reference time. In this case, `1 1 1 0 0 0` is Year 1, Month 1, Day 1. 
+```
+"GOLD Experiment"
+1 1 1 0 0 0
+```
+The next few lines describe the output filename:
+```
+"prog",     1,"hours",1,"days","time"
+```
+which means the model output will be in `prog.nc` with diagnostics that are sampled at a hourly frequency. In general, the format of the file section is
+```
+"file_name",  output_freq,  "output_freq_units",  file_format,  "time_axis_units",  "time_axis_name"
+```
+Following the file section, we have the field section where we can specify which diagnostics get written to `prog.nc`. 
+```
+"ocean_model","u","u","prog","all",.false.,"none",2
+"ocean_model","v","v","prog","all",.false.,"none",2
+"ocean_model","h","h","prog","all",.false.,"none",1
+```
+The format of the field section is
+```
+"module_name", "field_name", "output_name", "file_name", "time_sampling", "reduction_method", "regional_section", packing
+```
+so in the first line, for example, we are telling the model to output zonal velocity "u" from the ocean_model module as the variable "u" in `prog.nc`. 
+
+(As a side-note, you can specify a regional section by giving the longitude, latitude, and depth range, but this will result in the model being output as many .nc files representing a tiled model domain instead of one .nc file. You will then need to post-process the data with `mppnccombine` or `mppnccombine-fast` if you want a single file regional output. We don't need to use this option for the idealized model, but it's convenient for other models.)
+
+**Specifying MOM6 parameters: `MOM_input`**
