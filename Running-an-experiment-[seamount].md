@@ -65,4 +65,29 @@ so in the first line, for example, we are telling the model to output zonal velo
 
 (As a side-note, you can specify a regional section by giving the longitude, latitude, and depth range, but this will result in the model being output as many .nc files representing a tiled model domain instead of one .nc file. You will then need to post-process the data with `mppnccombine` or `mppnccombine-fast` if you want a single file regional output. We don't need to use this option for the idealized model, but it's convenient for other models.)
 
-**Specifying MOM6 parameters: `MOM_input`**
+**Specifying run-time MOM6 parameters: `MOM_input`**
+
+The `MOM_input` file is where you can adjust the values for run-time MOM6 parameters. It includes the default values needed to run the seamount configuration without edits, but it's useful if you wish to customize the experiment. As mentioned in the [Getting Started](https://github.com/winnie-chu-aos/MOM6-examples-topo/wiki/Getting-started) page, one of the most important parameters is `Layout`, whose product must equal the number of processors you're using. 
+
+<img width="1432" height="40" alt="image" src="https://github.com/user-attachments/assets/a9775cfa-d3db-4183-91cf-89cc72d28ccb" />
+
+For example, here the layout is `2, 2` which means the number of processors we use for the run is 2x2=4. The number of processors is specified in the slurm script: 
+```
+#SBATCH --cpus-per-task=4        # cpu-cores per task (>1 if multi-threaded tasks)
+```
+
+**Specifying model run parameters: `input.nml`**
+
+Unlike `MOM_input`, the `input.nml` contains the parameters that control the details of the model run itself. Here is where you can change how long the model runs for and whether you want to run the model from the beginning or restart from existing files. (There are other parameters you can change as well, but these are the most important in my opinion.)
+
+To change how long the model runs, you must change the time parameters (`year`,`month`,`days`, etc.) of the `ocean_solo_nml`:
+
+<img width="1371" height="170" alt="image" src="https://github.com/user-attachments/assets/f8aeec89-e548-4500-be8a-89c5da4b20fc" />
+
+In the example, if you wish to run the model for 10 days, you must specify `days = 10`.
+
+To change whether or not the model starts from the beginning or restarts from an existing run, you must change the `input_filename` of `MOM_input_nml`
+
+<img width="1494" height="135" alt="image" src="https://github.com/user-attachments/assets/6e3f08fe-4189-4266-b79f-984f8a88142d" />
+
+from `input_filename = 'n'` to `input_filename = 'r'`. This tells the model not to initialize but rather to continue an existing run. However, you must also move the contents of the `RESTART` folder to the `INPUT` folder so that the model will have the data from the existing run.
