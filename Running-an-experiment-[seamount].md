@@ -88,6 +88,6 @@ In the example, if you wish to run the model for 10 days, you must specify `days
 
 To change whether or not the model starts from the beginning or restarts from an existing run, you must change the `input_filename` of `MOM_input_nml`
 
-<img width="1494" height="135" alt="image" src="https://github.com/user-attachments/assets/6e3f08fe-4189-4266-b79f-984f8a88142d" />
+<img width="1665" height="170" alt="image" src="https://github.com/user-attachments/assets/d2687430-6d75-44ec-b4ad-31421d47c4e0" />
 
 from `input_filename = 'n'` to `input_filename = 'r'`. This tells the model not to initialize but rather to continue an existing run. However, you must also move the contents of the `RESTART` folder to the `INPUT` folder so that the model will have the data from the existing run.
