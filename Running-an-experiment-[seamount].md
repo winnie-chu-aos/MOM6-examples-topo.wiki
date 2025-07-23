@@ -82,7 +82,7 @@ Unlike `MOM_input`, the `input.nml` contains the parameters that control the det
 
 To change how long the model runs, you must change the time parameters (`year`,`month`,`days`, etc.) of the `ocean_solo_nml`:
 
-<img width="1371" height="90" alt="image" src="https://github.com/user-attachments/assets/f8aeec89-e548-4500-be8a-89c5da4b20fc" />
+<img width="1665" height="90" alt="image" src="https://github.com/user-attachments/assets/59d7795c-5859-429f-afdf-b49d7ea4167a" />
 
 In the example, if you wish to run the model for 10 days, you must specify `days = 10`.
 
