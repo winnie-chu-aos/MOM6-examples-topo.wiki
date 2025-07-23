@@ -69,7 +69,7 @@ so in the first line, for example, we are telling the model to output zonal velo
 
 The `MOM_input` file is where you can adjust the values for run-time MOM6 parameters. It includes the default values needed to run the seamount configuration without edits, but it's useful if you wish to customize the experiment. As mentioned in the [Getting Started](https://github.com/winnie-chu-aos/MOM6-examples-topo/wiki/Getting-started) page, one of the most important parameters is `Layout`, whose product must equal the number of processors you're using. 
 
-<img width="1432" height="40" alt="image" src="https://github.com/user-attachments/assets/a9775cfa-d3db-4183-91cf-89cc72d28ccb" />
+<img width="1432" height="25" alt="image" src="https://github.com/user-attachments/assets/a9775cfa-d3db-4183-91cf-89cc72d28ccb" />
 
 For example, here the layout is `2, 2` which means the number of processors we use for the run is 2x2=4. The number of processors is specified in the slurm script: 
 ```
@@ -82,7 +82,7 @@ Unlike `MOM_input`, the `input.nml` contains the parameters that control the det
 
 To change how long the model runs, you must change the time parameters (`year`,`month`,`days`, etc.) of the `ocean_solo_nml`:
 
-<img width="1371" height="170" alt="image" src="https://github.com/user-attachments/assets/f8aeec89-e548-4500-be8a-89c5da4b20fc" />
+<img width="1371" height="90" alt="image" src="https://github.com/user-attachments/assets/f8aeec89-e548-4500-be8a-89c5da4b20fc" />
 
 In the example, if you wish to run the model for 10 days, you must specify `days = 10`.
 
