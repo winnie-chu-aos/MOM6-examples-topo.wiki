@@ -17,3 +17,10 @@ TOPO_CONFIG = "file"   ! from "seamount"
 TOPO_FILE = "topog.nc" ! this might need to be manually added, since the parameter might not already exist in the default file
 ```
 Note: for now the `topog.nc` I'm using is not a seamount but cropped (slightly sloping) because I need to modify the input files before I can run the model with the matching coordinates. Otherwise I get an MPI error because the grids are not matched. Need to consult [CEFI wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/RunNWA12.html) to change `mask_table` for consistency with new grid. 
+
+### Vertical resolution
+Since we are already working in the `sigma` configuration of the seamount experiment, we only need to change the vertical resolution, which is located in `MOM_input`:
+```
+NK = 80 ! number of model layers, default=20
+```
+We specify 80 layers to match the NEPTUNE grid. 
