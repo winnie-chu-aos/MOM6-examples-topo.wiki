@@ -1,0 +1,19 @@
+Created a new environment called 'regional2' containing [COSIMA's regional-mom6 package](https://github.com/COSIMA/regional-mom6) for converting the ROMS input into MOM6 format.
+
+> Had trouble with using `conda install conda-forge::regional-mom6` because it was taking too long to resolve dependencies for a blank environment... but the `pip` installation worked for me! 
+> Had to also `pip install ipykernel matplotlib mkl` in order for it to work with Jupyter notebook + so we can plot
+
+### Topography file `topog.nc`
+From the `neptune_grid.nc` file, there is already a depth variable we can use to extract the `topog.nc` file for the `INPUT` directory. All we have to do is open the file and rename some coordinates, and then it can be read by MOM6.
+```
+ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_grid.nc")
+ds = ds.rename_dims({'xi_rho':'nx','eta_rho':'ny'}) # name dimensions same as in topog.nc file
+topog = ds.h.rename('depth').assign_attrs(units='meters',standard_name = "topographic depth at T-cell centers")
+topog.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/topog.nc")
+```
+After producing `topog.nc`, we must also change `MOM_input` parameters like so:
+```
+TOPO_CONFIG = "file"   ! from "seamount"
+TOPO_FILE = "topog.nc" ! this might need to be manually added, since the parameter might not already exist in the default file
+```
+Note: for now the `topog.nc` I'm using is not a seamount but cropped (slightly sloping) because I need to modify the input files before I can run the model with the matching coordinates. Otherwise I get an MPI error because the grids are not matched. Need to consult [CEFI wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/RunNWA12.html) to change `mask_table` for consistency with new grid. 
