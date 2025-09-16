@@ -36,7 +36,7 @@ sbatch seamount.slurm
 
 There aren't many commands in the slurm script because the files and instructions for MOM6 are included in the seamount directory. Below is a basic description of the different files and how to modify them (see the [CEFI-regional-MOM6 wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/InputsOutputs.html) for more details).
 
-**Specifying diagnostics and output filenames: `diag_table`**
+### Specifying diagnostics and output filenames: `diag_table`
 
 The `diag_table` is where we can control which diagnostics the model outputs and temporal output frequency. The top of the `diag_table` file is mandatory and specifies the title and reference time. In this case, `1 1 1 0 0 0` is Year 1, Month 1, Day 1. 
 ```
@@ -65,7 +65,7 @@ so in the first line, for example, we are telling the model to output zonal velo
 
 (As a side-note, you can specify a regional section by giving the longitude, latitude, and depth range, but this will result in the model being output as many .nc files representing a tiled model domain instead of one .nc file. You will then need to post-process the data with `mppnccombine` or `mppnccombine-fast` if you want a single file regional output. We don't need to use this option for the idealized model, but it's convenient for other models.)
 
-**Specifying run-time MOM6 parameters: `MOM_input`**
+### Specifying run-time MOM6 parameters: `MOM_input`
 
 The `MOM_input` file is where you can adjust the values for run-time MOM6 parameters. It includes the default values needed to run the seamount configuration without edits, but it's useful if you wish to customize the experiment. As mentioned in the [Getting Started](https://github.com/winnie-chu-aos/MOM6-examples-topo/wiki/Getting-started) page, one of the most important parameters is `Layout`, whose product must equal the number of processors you're using. 
 
@@ -76,7 +76,7 @@ For example, here the layout is `2, 2` which means the number of processors we u
 #SBATCH --cpus-per-task=4        # cpu-cores per task (>1 if multi-threaded tasks)
 ```
 
-**Specifying model run parameters: `input.nml`**
+### Specifying model run parameters: `input.nml`
 
 Unlike `MOM_input`, the `input.nml` contains the parameters that control the details of the model run itself. Here is where you can change how long the model runs for and whether you want to run the model from the beginning or restart from existing files. (There are other parameters you can change as well, but these are the most important in my opinion.)
 
