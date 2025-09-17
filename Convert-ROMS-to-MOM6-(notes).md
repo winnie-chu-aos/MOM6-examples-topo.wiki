@@ -42,3 +42,5 @@ eta = eta.transpose('nz','ny','nx')   # switch order of dimensions since MOM6 is
 eta.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/thickness.nc")
 ```
 The code above produces a file `thickness.nc` with one variable `eta` and is located in the INPUT folder so it can be read by MOM6. 
+
+> Unclear to me why there is a'WARNING from PE     0: Thickness initial conditions are inconsistent with topography in       80 places.' try to resolve but by inspection looks ok?
