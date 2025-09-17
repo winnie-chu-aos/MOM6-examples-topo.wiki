@@ -28,4 +28,4 @@ We specify 80 layers to match the NEPTUNE grid. We must also specify the interfa
 THICKNESS_CONFIG = "file"       ! Change from "seamount"
 THICKNESS_FILE = 'thickness.nc' ! Need to add this parameter 
 ```
-This setting is read by the [mom_state_initalization module](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) which utilizes the [initalize_thickness_from_file() subroutine](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html#a847ac374f69c4777e3e49a5ebdcebf43) to parse `thickness.nc`. 
+This setting is read by the [mom_state_initalization](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) module which utilizes the [initalize_thickness_from_file()](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html#a847ac374f69c4777e3e49a5ebdcebf43) subroutine to parse `thickness.nc`. 
