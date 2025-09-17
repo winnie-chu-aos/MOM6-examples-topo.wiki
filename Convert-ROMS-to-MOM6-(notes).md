@@ -36,7 +36,6 @@ ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/nept
 topog = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # topography file, generated above
 
 eta = (topog.depth*np.abs(ds.Cs_w))   # Cs_w is normalized interface height from -1 to 0, take absolute value
-eta = eta[:,:,::-1]                   #  reverse order of vertical index so nz increasing with depth
 eta = eta.rename({'s_w':'nz'})        # rename the coordinates
 eta = eta.to_dataset(name='eta')      # name the variable, MOM6 is expecting 'eta'
 eta = eta.transpose('nz','ny','nx')   # switch order of dimensions since MOM6 is expecting [nz,ny,nx]
