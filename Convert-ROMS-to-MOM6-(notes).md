@@ -18,7 +18,7 @@ TOPO_FILE = "topog.nc" ! This might need to be manually added, since the paramet
 ```
 Note: for now the `topog.nc` I'm using is not a seamount but cropped (slightly sloping) because I need to modify the input files before I can run the model with the matching coordinates. Otherwise I get an MPI error because the grids are not matched. Need to consult [CEFI wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/RunNWA12.html) to change `mask_table` for consistency with new grid. 
 
-### Vertical resolution
+### Vertical resolution `thickness.nc`
 Since we are already working in the `sigma` configuration of the seamount experiment, we only need to change the vertical resolution, which is located in `MOM_input`:
 ```
 NK = 80 ! Number of model layers, default=20
@@ -28,4 +28,18 @@ We specify 80 layers to match the NEPTUNE grid. We must also specify the interfa
 THICKNESS_CONFIG = "file"       ! Change from "seamount"
 THICKNESS_FILE = 'thickness.nc' ! Need to add this parameter 
 ```
-This setting is read by the [mom_state_initalization](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) module which utilizes the [initalize_thickness_from_file()](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html#a847ac374f69c4777e3e49a5ebdcebf43) subroutine to parse `thickness.nc`. 
+This setting is read by the [mom_state_initalization](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) module which utilizes the [initalize_thickness_from_file()](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html#a847ac374f69c4777e3e49a5ebdcebf43) subroutine to parse `thickness.nc`.
+ 
+Using the initial conditions file from NEPTUNE `neptune_init.nc`, we can translate the ROMS S-coordinate stretching curves at W-points (`Cs_w`) to an initial interface height (`eta`) for MOM6 in Python:
+```
+ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # initialization in NEPTUNE
+topog = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # topography file, generated above
+
+eta = (topog.depth*np.abs(ds.Cs_w))   # Cs_w is normalized interface height from -1 to 0, take absolute value
+eta = eta[:,:,::-1]                   #  reverse order of vertical index so nz increasing with depth
+eta = eta.rename({'s_w':'nz'})        # rename the coordinates
+eta = eta.to_dataset(name='eta')      # name the variable, MOM6 is expecting 'eta'
+eta = eta.transpose('nz','ny','nx')   # switch order of dimensions since MOM6 is expecting [nz,ny,nx]
+eta.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/thickness.nc")
+```
+The code above produces a file `thickness.nc` with one variable `eta` and is located in the INPUT folder so it can be read by MOM6. 
