@@ -13,14 +13,19 @@ topog.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/topog.nc"
 ```
 After producing `topog.nc`, we must also change `MOM_input` parameters like so:
 ```
-TOPO_CONFIG = "file"   ! from "seamount"
-TOPO_FILE = "topog.nc" ! this might need to be manually added, since the parameter might not already exist in the default file
+TOPO_CONFIG = "file"   ! Change from "seamount"
+TOPO_FILE = "topog.nc" ! This might need to be manually added, since the parameter might not already exist in the default file
 ```
 Note: for now the `topog.nc` I'm using is not a seamount but cropped (slightly sloping) because I need to modify the input files before I can run the model with the matching coordinates. Otherwise I get an MPI error because the grids are not matched. Need to consult [CEFI wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/RunNWA12.html) to change `mask_table` for consistency with new grid. 
 
 ### Vertical resolution
 Since we are already working in the `sigma` configuration of the seamount experiment, we only need to change the vertical resolution, which is located in `MOM_input`:
 ```
-NK = 80 ! number of model layers, default=20
+NK = 80 ! Number of model layers, default=20
 ```
-We specify 80 layers to match the NEPTUNE grid. 
+We specify 80 layers to match the NEPTUNE grid. We must also specify the interface depths at model initialization via a file with variable `eta`. Again, we modify in `MOM_input`:
+```
+THICKNESS_CONFIG = "file"       ! Change from "seamount"
+THICKNESS_FILE = 'thickness.nc' ! Need to add this parameter 
+```
+This setting is read by the [mom_state_initalization module](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) which utilizes the [initalize_thickness_from_file() subroutine](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html#a847ac374f69c4777e3e49a5ebdcebf43) to parse `thickness.nc`. 
