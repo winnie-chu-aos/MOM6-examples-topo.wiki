@@ -3,6 +3,7 @@ Created a new environment called 'regional2' containing [COSIMA's regional-mom6 
 > Had trouble with using `conda install conda-forge::regional-mom6` because it was taking too long to resolve dependencies for a blank environment... but the `pip` installation worked for me! 
 > Had to also `pip install ipykernel matplotlib mkl` in order for it to work with Jupyter notebook + so we can plot
 
+
 ### Topography file `topog.nc`
 From the `neptune_grid.nc` file, there is already a depth variable we can use to extract the `topog.nc` file for the `INPUT` directory. All we have to do is open the file and rename some coordinates, and then it can be read by MOM6.
 ```
@@ -17,6 +18,7 @@ TOPO_CONFIG = "file"   ! Change from "seamount"
 TOPO_FILE = "topog.nc" ! Must add this parameter
 ```
 Note: for now the `topog.nc` I'm using is not a seamount but cropped (slightly sloping) because I need to modify the input files before I can run the model with the matching coordinates. Otherwise I get an MPI error because the grids are not matched. Need to consult [CEFI wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/RunNWA12.html) to change `mask_table` for consistency with new grid. 
+
 
 ### Vertical resolution `thickness.nc`
 Since we are already working in the `sigma` configuration of the seamount experiment, we only need to change the vertical resolution, which is located in `MOM_input`:
@@ -45,6 +47,7 @@ The code above produces a file `thickness.nc` with one variable `eta` and is loc
 
 > Unclear to me why there is a 'WARNING from PE 0: Thickness initial conditions are inconsistent with topography in 80 places.' try to resolve but by inspection looks ok? need to compare with standard 'seamount' configuration for errors
 
+
 ### Setting layer coordinates `sigma.nc`
 The coordinates are initially configured via a given temperature and salinity range. We can change this setting in `MOM_input`:
 ```
@@ -61,6 +64,7 @@ layer.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/layer.nc")
 ```
 More info can be found in the [mom_coord_initialization](https://ncar.github.io/MOM6/APIs/MOM__coord__initialization_8F90.html) module API.
 
+
 ### Temperature and salinity initial conditions `initial_TS.nc`
 Similar to above, we must set the initial temperature and salinity via a file rather than function, so we modify `MOM_input`:
 ```
@@ -70,3 +74,12 @@ SALT_IC_VAR = "salt"            ! Must add this parameter, describes which salt 
 TS_FILE = "initial_TS.nc"       ! Must add this parameter 
 ```
 More info can be found in the [mom_state_initialization](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) module API.
+
+
+### Setting rotation ($f$-plane)
+In `MOM_input`, we must specify $f_0$ and $\beta$ as in NEPTUNE, following the subroutine [set_rotation_beta_plane()](https://ncar.github.io/MOM6/APIs/namespacemom__shared__initialization.html#a330014f05a823d5434ad0156d361b6ff) from the mom_shared_initialization module. 
+```
+ROTATION = "betaplane"          ! This is default in seamount
+F_0 = 8.0e-05                   ! Must add this parameter
+BETA = 0.0                      ! Must add this parameter
+```
