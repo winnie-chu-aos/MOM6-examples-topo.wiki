@@ -8,8 +8,8 @@ Created a new environment called 'regional2' containing [COSIMA's regional-mom6 
 From the `neptune_grid.nc` file, there is already a depth variable we can use to extract the `topog.nc` file for the `INPUT` directory. All we have to do is open the file and rename some coordinates, and then it can be read by MOM6.
 ```
 ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_grid.nc")
-ds = ds.rename_dims({'xi_rho':'nx','eta_rho':'ny'}) # name dimensions same as in topog.nc file
-topog = ds.h.rename('depth').assign_attrs(units='meters',standard_name = "topographic depth at T-cell centers")
+ds = ds.rename_dims({'xi_rho':'nx','eta_rho':'ny'})               # Name dimensions same as in topog.nc file
+topog = ds.h.isel(nx=slice(1,-1),ny=slice(1,-1)).rename('depth')  # Crop edges to match MOM6 grid
 topog.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")
 ```
 After producing `topog.nc`, we must also change `MOM_input` parameters like so:
@@ -32,7 +32,7 @@ THICKNESS_FILE = 'thickness.nc' ! Must add this parameter
 ```
 This setting is read by the [mom_state_initalization](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) module which utilizes the [initalize_thickness_from_file()](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html#a847ac374f69c4777e3e49a5ebdcebf43) subroutine to parse `thickness.nc`.
  
-Using the initial conditions file from NEPTUNE `neptune_init.nc`, we can translate the ROMS S-coordinate stretching curves at W-points (`Cs_w`) to an initial interface height (`eta`) for MOM6 in Python:
+Using the initial conditions file from NEPTUNE `neptune_init.nc`, we can translate the ROMS S-coordinate stretching curves at W-points `Cs_w` to an initial interface height `eta` for MOM6 in Python:
 ```
 ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # initialization in NEPTUNE
 topog = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # topography file, generated above
@@ -54,7 +54,9 @@ The coordinates are initially configured via a given temperature and salinity ra
 COORD_CONFIG = "file"   ! Change from "ts_range"
 COORD_FILE = "layer.nc" ! Must add this parameter 
 ```
-where `sigma.nc` is a file containing a variable `Layer` which has dimensions `NK`, the number of vertical layers in the model. We use the NEPTUNE coordinates `Cs_r` which are the nondimensional S-coordinate stretching curves at RHO-points. In Python, we can produce `layer.nc`:
+where `sigma.nc` is a file containing a variable `Layer` which has dimensions `NK`, the number of vertical layers in the model. More info can be found in the [mom_coord_initialization](https://ncar.github.io/MOM6/APIs/MOM__coord__initialization_8F90.html) module API.
+
+We use the NEPTUNE coordinates `Cs_r` which are the nondimensional S-coordinate stretching curves at RHO-points. In Python, we can produce `layer.nc`:
 ```
 ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # initialization in NEPTUNE
 
@@ -62,7 +64,6 @@ layer = (np.abs(ds.Cs_r))                                   # Cs_r is normalized
 layer = layer[::-1].rename({'s_rho':'nk'}).rename('Layer')  # Rename vertical coordinate and variable name
 layer.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/layer.nc")
 ```
-More info can be found in the [mom_coord_initialization](https://ncar.github.io/MOM6/APIs/MOM__coord__initialization_8F90.html) module API.
 
 
 ### Temperature and salinity initial conditions `initial_TS.nc`
@@ -74,6 +75,16 @@ SALT_IC_VAR = "salt"            ! Must add this parameter, describes which salt 
 TS_FILE = "initial_TS.nc"       ! Must add this parameter 
 ```
 More info can be found in the [mom_state_initialization](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) module API.
+
+The actual `initial_TS.nc` file comes from `neptune_init.nc`, which we can modify in Python:
+```
+ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc")
+
+TS = ds[['temp','salt']]
+TS = TS.rename({'s_rho':'nz','eta_rho':'ny','xi_rho':'nx'})           # Rename the coordinates
+TS = TS.isel(nx=slice(1,-1),ny=slice(1,-1),nz=slice(None, None, -1))  # Crop edges, reverse order of vertical
+TS.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/initial_TS.nc")
+```
 
 
 ### Setting rotation ($f$-plane)
