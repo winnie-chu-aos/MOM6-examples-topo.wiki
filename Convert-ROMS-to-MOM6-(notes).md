@@ -77,7 +77,7 @@ More info can be found in the [mom_state_initialization](https://ncar.github.io/
 
 
 ### Setting rotation ($f$-plane)
-In `MOM_input`, we must specify $f_0$ and $\beta$ as in NEPTUNE, following the subroutine [set_rotation_beta_plane()](https://ncar.github.io/MOM6/APIs/namespacemom__shared__initialization.html#a330014f05a823d5434ad0156d361b6ff) from the mom_shared_initialization module. 
+In `MOM_input`, we must specify $f_0$ and $\beta$ as in NEPTUNE, following the [set_rotation_beta_plane()](https://ncar.github.io/MOM6/APIs/namespacemom__shared__initialization.html#a330014f05a823d5434ad0156d361b6ff) subroutine from the mom_shared_initialization module. 
 ```
 ROTATION = "betaplane"          ! This is default in seamount
 F_0 = 8.0e-05                   ! Must add this parameter
