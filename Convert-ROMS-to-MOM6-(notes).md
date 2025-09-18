@@ -10,7 +10,7 @@ From the `neptune_grid.nc` file, there is already a depth variable we can use to
 ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_grid.nc")
 ds = ds.rename_dims({'xi_rho':'nx','eta_rho':'ny'}) # name dimensions same as in topog.nc file
 topog = ds.h.rename('depth').assign_attrs(units='meters',standard_name = "topographic depth at T-cell centers")
-topog.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/topog.nc")
+topog.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")
 ```
 After producing `topog.nc`, we must also change `MOM_input` parameters like so:
 ```
