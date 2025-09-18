@@ -14,7 +14,7 @@ topog.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/topog.nc"
 After producing `topog.nc`, we must also change `MOM_input` parameters like so:
 ```
 TOPO_CONFIG = "file"   ! Change from "seamount"
-TOPO_FILE = "topog.nc" ! This might need to be manually added, since the parameter might not already exist in the default file
+TOPO_FILE = "topog.nc" ! Must add this parameter
 ```
 Note: for now the `topog.nc` I'm using is not a seamount but cropped (slightly sloping) because I need to modify the input files before I can run the model with the matching coordinates. Otherwise I get an MPI error because the grids are not matched. Need to consult [CEFI wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/RunNWA12.html) to change `mask_table` for consistency with new grid. 
 
@@ -26,7 +26,7 @@ NK = 80 ! Number of model layers, default=20
 We specify 80 layers to match the NEPTUNE grid. We must also specify the interface depths at model initialization via a file with variable `eta`. Again, we modify in `MOM_input`:
 ```
 THICKNESS_CONFIG = "file"       ! Change from "seamount"
-THICKNESS_FILE = 'thickness.nc' ! Need to add this parameter 
+THICKNESS_FILE = 'thickness.nc' ! Must add this parameter 
 ```
 This setting is read by the [mom_state_initalization](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) module which utilizes the [initalize_thickness_from_file()](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html#a847ac374f69c4777e3e49a5ebdcebf43) subroutine to parse `thickness.nc`.
  
@@ -36,11 +36,37 @@ ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/nept
 topog = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # topography file, generated above
 
 eta = (topog.depth*np.abs(ds.Cs_w))   # Cs_w is normalized interface height from -1 to 0, take absolute value
-eta = eta.rename({'s_w':'nz'})        # rename the coordinates
-eta = eta.to_dataset(name='eta')      # name the variable, MOM6 is expecting 'eta'
-eta = eta.transpose('nz','ny','nx')   # switch order of dimensions since MOM6 is expecting [nz,ny,nx]
+eta = eta.rename({'s_w':'nz'})        # Rename the coordinates
+eta = eta.to_dataset(name='eta')      # Name the variable, MOM6 is expecting 'eta'
+eta = eta.transpose('nz','ny','nx')   # Switch order of dimensions since MOM6 is expecting [nz,ny,nx]
 eta.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/thickness.nc")
 ```
 The code above produces a file `thickness.nc` with one variable `eta` and is located in the INPUT folder so it can be read by MOM6. 
 
-> Unclear to me why there is a'WARNING from PE     0: Thickness initial conditions are inconsistent with topography in       80 places.' try to resolve but by inspection looks ok? need to compare with standard 'seamount' configuration for errors
+> Unclear to me why there is a 'WARNING from PE 0: Thickness initial conditions are inconsistent with topography in 80 places.' try to resolve but by inspection looks ok? need to compare with standard 'seamount' configuration for errors
+
+### Setting layer coordinates `sigma.nc`
+The coordinates are initially configured via a given temperature and salinity range. We can change this setting in `MOM_input`:
+```
+COORD_CONFIG = "file"   ! Change from "ts_range"
+COORD_FILE = "layer.nc" ! Must add this parameter 
+```
+where `sigma.nc` is a file containing a variable `Layer` which has dimensions `NK`, the number of vertical layers in the model. We use the NEPTUNE coordinates `Cs_r` which are the nondimensional S-coordinate stretching curves at RHO-points. In Python, we can produce `layer.nc`:
+```
+ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # initialization in NEPTUNE
+
+layer = (np.abs(ds.Cs_r))                                   # Cs_r is normalized layer height from -1 to 0, take absolute value
+layer = layer[::-1].rename({'s_rho':'nk'}).rename('Layer')  # Rename vertical coordinate and variable name
+layer.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/layer.nc")
+```
+More info can be found in the [mom_coord_initialization](https://ncar.github.io/MOM6/APIs/MOM__coord__initialization_8F90.html) module API.
+
+### Temperature and salinity initial conditions `initial_TS.nc`
+Similar to above, we must set the initial temperature and salinity via a file rather than function, so we modify `MOM_input`:
+```
+TS_CONFIG = "file"              ! Change from "seamount"
+TEMP_IC_VAR = "temp"            ! Must add this parameter, describes which temp variable name to look for 
+SALT_IC_VAR = "salt"            ! Must add this parameter, describes which salt variable name to look for 
+TS_FILE = "initial_TS.nc"       ! Must add this parameter 
+```
+More info can be found in the [mom_state_initialization](https://ncar.github.io/MOM6/APIs/namespacemom__state__initialization.html) module API.
