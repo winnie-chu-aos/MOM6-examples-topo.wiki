@@ -36,8 +36,8 @@ This setting is read by the [mom_state_initalization](https://ncar.github.io/MOM
  
 Using the initial conditions file from NEPTUNE `neptune_init.nc`, we can translate the ROMS S-coordinate stretching curves at W-points `Cs_w` to an initial interface height `eta` for MOM6 in Python:
 ```
-ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # initialization in NEPTUNE
-topog = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # topography file, generated above
+ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # Initialization in NEPTUNE
+topog = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # Topography file, generated above
 
 eta = (topog.depth*np.abs(ds.Cs_w))   # Cs_w is normalized interface height from -1 to 0, take absolute value
 eta = eta.rename({'s_w':'nz'})        # Rename the coordinates
