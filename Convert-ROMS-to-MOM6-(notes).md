@@ -7,7 +7,7 @@ I ran the seamount experiment previously to give me the `ocean_geometry.nc` and 
 
 ## Grid setup
 ### Topography file `topog.nc`
-From the `neptune_grid.nc` file, there is already a depth variable we can use to extract the `topog.nc` file for the `INPUT` directory. All we have to do is open the file and rename some coordinates, and then it can be read by MOM6.
+From the `neptune_grid.nc` file, there is already a depth variable `h` that we can use to extract the `topog.nc` file for the `INPUT` directory. All we have to do is open the file and rename some coordinates, and then it can be read by MOM6.
 ```
 ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_grid.nc")
 ds = ds.rename_dims({'xi_rho':'nx','eta_rho':'ny'})               # Name dimensions same as in topog.nc file
@@ -104,7 +104,7 @@ Rather than manually specifying each of the filenames and variables in `MOM_inpu
 “ATM”, “tau_x”, “sustr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
 “ATM”, “tau_y”, “svstr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
 ```
-with details on the format in the [MOM6 documentation](https://mom6.readthedocs.io/en/main/forcing.html). Here, our `data_table` entries suggest that the wind stress surface forcing variables `tau_x` and `tau_y` can be found under the names `sustr` and `svstr`, respectively, in the `surface_forcing.nc` file. 
+with details on the format in the [MOM6 documentation](https://mom6.readthedocs.io/en/main/forcing.html). Here, our `data_table` entries suggest that the wind stress surface forcing variables `tau_x` and `tau_y` can be found under the names `sustr` and `svstr`, respectively, in the `surface_forcing.nc` file. To know which forcing variables MOM6 accepts, go to the [flux_exchange page](https://github.com/NOAA-GFDL/FMScoupler/blob/f4782c2c033df086eeac29fbbefb4a0bdac1649f/full/flux_exchange.F90). 
 
 In Python, we must then modify `neptune_frc.nc` to produce `surface_forcing.nc` with the format that MOM6 is looking for. Instead of building from scratch, we can adapt the output `prog.nc` from the original seamount experiment run, which has the same format.
 ```
