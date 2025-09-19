@@ -110,26 +110,14 @@ Here, our `data_table` entries show that the wind stress surface forcing variabl
 
 In Python, we must then modify `neptune_frc.nc` to produce `surface_forcing.nc` with the format that MOM6 is looking for. Instead of building from scratch, we can adapt the output `prog.nc` from the original seamount experiment run, which has the same format.
 ```
-ds = xr.open_dataset("/scratch/gpfs/CDEUTSCH/wchu/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_frc.nc") # Forcing file
-
-ds = ds[["sustr","svstr"]].isel(xi_rho=slice(140,180),eta_rho=slice(5,7),xi_u=slice(139,180),eta_v=slice(4,7)) # Need to crop less on the velocity grid
-ds = ds.isel(frc_time=slice(0,240))                                                                            # Crop to the run time
-
-surface_frc = xr.open_dataset("/scratch/gpfs/CDEUTSCH/wchu/MOM6-examples-topo/ocean_only/seamount/sigma/prog.nc")   # Original output
-surface_frc['sustr'] = (('time', 'yh', 'xq'), ds.sustr.values)
-surface_frc['svstr'] = (('time', 'yq', 'xh'), ds.svstr.values)
-surface_frc[["sustr","svstr"]].isel(xq=slice(0,-1),yq=slice(0,-1)).to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc")
-
 surface_frc = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_frc.nc")
 surface_frc = surface_frc[["sustr","svstr"]]
 surface_frc = surface_frc.rename({'xi_rho':'xh','eta_rho':'yh','xi_u':'xq','eta_v':'yq'})
 
-ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/prog.nc")
-surface_frc['frc_time'] = xr.date_range(start=ds.time.values[0], periods=surface_frc.frc_time.size, freq="D", use_cftime=True, calendar="cftime.DatetimeJulian")
+surface_frc['frc_time'] = xr.date_range(start=cftime.DatetimeJulian(1, 1, 1, 1, 0, 0, 0), periods=surface_frc.frc_time.size, freq="D", use_cftime=True, calendar="cftime.DatetimeJulian")
 surface_frc = surface_frc.rename({'frc_time':'time'})
 surface_frc.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc")   
 ```
-Note that we don't actually have to adapt an existing file to format our forcing files. We just need a format where the coordinates are of type 'double' (`neptune_frc.nc` has integer coordinates). 
 > Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points, [thread here with the same question](https://bb.cgd.ucar.edu/cesm/threads/ocean_only-configuration-of-regional-mom6-reads-atmospheric-forcing-only-at-initial-time.7043/). 
 
 We also do not have to include the other forcing variables in `neptune_frc.nc` since they are all set to 0. 
