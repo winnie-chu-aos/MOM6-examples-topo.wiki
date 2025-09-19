@@ -119,4 +119,4 @@ surface_frc['svstr'] = (('time', 'yq', 'xh'), ds.svstr.values)
 surface_frc[["sustr","svstr"]].isel(xq=slice(0,-1),yq=slice(0,-1)).to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc")   
 ```
 Note that we don't actually have to adapt an existing file to format our forcing files. We just need a format where the coordinates are of type 'double' (`neptune_frc.nc` has integer coordinates). 
-> Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points 
+> Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points, [thread here with the same question](https://bb.cgd.ucar.edu/cesm/threads/ocean_only-configuration-of-regional-mom6-reads-atmospheric-forcing-only-at-initial-time.7043/). 
