@@ -114,7 +114,7 @@ surface_frc = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEP
 surface_frc = surface_frc[["sustr","svstr"]]
 surface_frc = surface_frc.rename({'xi_rho':'xh','eta_rho':'yh','xi_u':'xq','eta_v':'yq'})
 
-surface_frc['frc_time'] = xr.date_range(start=cftime.DatetimeJulian(1, 1, 1, 1, 0, 0, 0), periods=surface_frc.frc_time.size, freq="D", use_cftime=True, calendar="cftime.DatetimeJulian")
+surface_frc['frc_time'] = xr.date_range(start=cftime.DatetimeJulian(1,1,1,1,0,0,0), periods=surface_frc.frc_time.size, freq="D", use_cftime=True, calendar="cftime.DatetimeJulian")
 surface_frc = surface_frc.rename({'frc_time':'time'})
 surface_frc.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc")   
 ```
