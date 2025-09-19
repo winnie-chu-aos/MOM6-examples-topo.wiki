@@ -2,6 +2,7 @@ Created a new environment called 'regional2' containing [COSIMA's regional-mom6 
 
 > Had trouble with using `conda install conda-forge::regional-mom6` because it was taking too long to resolve dependencies for a blank environment... but the `pip` installation worked for me! 
 > Had to also `pip install ipykernel matplotlib mkl` in order for it to work with Jupyter notebook + so we can plot
+> Did not end up using these packages, since ours was in Cartesian so easier to convert
 
 I ran the seamount experiment previously to give me the `ocean_geometry.nc` and `Initial_state.nc` files that are useful for comparing the format with the modified inputs. 
 
