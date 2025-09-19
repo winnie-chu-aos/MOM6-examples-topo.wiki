@@ -98,7 +98,7 @@ TS = TS.isel(nx=slice(1,-1),ny=slice(1,-1),nz=slice(None, None, -1))  # Crop edg
 TS.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/initial_TS.nc")
 ```
 
-### Surface forcing `surface_frc.nc`
+### Random wind surface forcing `surface_frc.nc`
 Rather than manually specifying each of the filenames and variables in `MOM_input`, we can simply create a new file called `data_table` which will contain the same information conveniently in a single line:
 ```
 “ATM”, “tau_x”, “sustr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
@@ -120,3 +120,5 @@ surface_frc[["sustr","svstr"]].isel(xq=slice(0,-1),yq=slice(0,-1)).to_netcdf("/M
 ```
 Note that we don't actually have to adapt an existing file to format our forcing files. We just need a format where the coordinates are of type 'double' (`neptune_frc.nc` has integer coordinates). 
 > Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points, [thread here with the same question](https://bb.cgd.ucar.edu/cesm/threads/ocean_only-configuration-of-regional-mom6-reads-atmospheric-forcing-only-at-initial-time.7043/). 
+
+We also do not have to include the other forcing variables in `neptune_frc.nc` since they are all set to 0. 
