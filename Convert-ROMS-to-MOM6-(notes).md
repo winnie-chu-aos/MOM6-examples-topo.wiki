@@ -3,7 +3,9 @@ Created a new environment called 'regional2' containing [COSIMA's regional-mom6 
 > Had trouble with using `conda install conda-forge::regional-mom6` because it was taking too long to resolve dependencies for a blank environment... but the `pip` installation worked for me! 
 > Had to also `pip install ipykernel matplotlib mkl` in order for it to work with Jupyter notebook + so we can plot
 
+I ran the seamount experiment previously to give me the `ocean_geometry.nc` and `Initial_state.nc` files that are useful for comparing the format with the modified inputs. 
 
+## Grid setup
 ### Topography file `topog.nc`
 From the `neptune_grid.nc` file, there is already a depth variable we can use to extract the `topog.nc` file for the `INPUT` directory. All we have to do is open the file and rename some coordinates, and then it can be read by MOM6.
 ```
@@ -66,7 +68,17 @@ layer.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/layer.nc")
 ```
 
 
-### Temperature and salinity initial conditions `initial_TS.nc`
+### Setting rotation ($f$-plane)
+In `MOM_input`, we must specify $f_0$ and $\beta$ as in NEPTUNE, following the [set_rotation_beta_plane()](https://ncar.github.io/MOM6/APIs/namespacemom__shared__initialization.html#a330014f05a823d5434ad0156d361b6ff) subroutine from the mom_shared_initialization module. 
+```
+ROTATION = "betaplane"          ! This is default in seamount
+F_0 = 8.0e-05                   ! Must add this parameter
+BETA = 0.0                      ! Must add this parameter
+```
+
+
+## Initial conditions
+### Temperature and salinity `initial_TS.nc`
 Similar to above, we must set the initial temperature and salinity via a file rather than function, so we modify `MOM_input`:
 ```
 TS_CONFIG = "file"              ! Change from "seamount"
@@ -86,11 +98,25 @@ TS = TS.isel(nx=slice(1,-1),ny=slice(1,-1),nz=slice(None, None, -1))  # Crop edg
 TS.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/initial_TS.nc")
 ```
 
+### Surface forcing `surface_frc.nc`
+Rather than manually specifying each of the filenames and variables in `MOM_input`, we can simply create a new file called `data_table` which will contain the same information conveniently in a single line:
+```
+“ATM”, “tau_x”, “sustr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
+“ATM”, “tau_y”, “svstr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
+```
+with the format described in the [MOM6 documentation](https://mom6.readthedocs.io/en/main/forcing.html). 
 
-### Setting rotation ($f$-plane)
-In `MOM_input`, we must specify $f_0$ and $\beta$ as in NEPTUNE, following the [set_rotation_beta_plane()](https://ncar.github.io/MOM6/APIs/namespacemom__shared__initialization.html#a330014f05a823d5434ad0156d361b6ff) subroutine from the mom_shared_initialization module. 
+In Python, we must modify `neptune_frc.nc` to match the format that MOM6 is looking for. Instead of building from scratch, we can adapt the output `prog.nc` from the original seamount experiment run, which has the same format.
 ```
-ROTATION = "betaplane"          ! This is default in seamount
-F_0 = 8.0e-05                   ! Must add this parameter
-BETA = 0.0                      ! Must add this parameter
+ds = xr.open_dataset("/scratch/gpfs/CDEUTSCH/wchu/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_frc.nc") # Forcing file
+
+ds = ds[["sustr","svstr"]].isel(xi_rho=slice(140,180),eta_rho=slice(5,7),xi_u=slice(139,180),eta_v=slice(4,7)) # Need to crop less on the velocity grid
+ds = ds.isel(frc_time=slice(0,240))                                                                            # Crop to the run time
+
+surface_frc = xr.open_dataset("/scratch/gpfs/CDEUTSCH/wchu/MOM6-examples-topo/ocean_only/seamount/sigma/prog.nc")   # Original output
+surface_frc['sustr'] = (('time', 'yh', 'xq'), ds.sustr.values)
+surface_frc['svstr'] = (('time', 'yq', 'xh'), ds.svstr.values)
+surface_frc[["sustr","svstr"]].isel(xq=slice(0,-1),yq=slice(0,-1)).to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc")   
 ```
+Note that we don't actually have to adapt an existing file to format our forcing files. We just need a format where the coordinates are of type 'double' (`neptune_frc.nc` has integer coordinates). 
+> Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points 
