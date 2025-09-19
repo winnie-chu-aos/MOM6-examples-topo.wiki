@@ -104,9 +104,9 @@ Rather than manually specifying each of the filenames and variables in `MOM_inpu
 “ATM”, “tau_x”, “sustr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
 “ATM”, “tau_y”, “svstr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
 ```
-with the format described in the [MOM6 documentation](https://mom6.readthedocs.io/en/main/forcing.html). 
+with details on the format in the [MOM6 documentation](https://mom6.readthedocs.io/en/main/forcing.html). Here, our `data_table` entries suggest that the wind stress surface forcing variables `tau_x` and `tau_y` can be found under the names `sustr` and `svstr`, respectively, in the `surface_forcing.nc` file. 
 
-In Python, we must modify `neptune_frc.nc` to match the format that MOM6 is looking for. Instead of building from scratch, we can adapt the output `prog.nc` from the original seamount experiment run, which has the same format.
+In Python, we must then modify `neptune_frc.nc` to produce `surface_forcing.nc` with the format that MOM6 is looking for. Instead of building from scratch, we can adapt the output `prog.nc` from the original seamount experiment run, which has the same format.
 ```
 ds = xr.open_dataset("/scratch/gpfs/CDEUTSCH/wchu/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_frc.nc") # Forcing file
 
