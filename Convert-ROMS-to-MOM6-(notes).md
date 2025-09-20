@@ -6,14 +6,19 @@ Created a new environment called 'regional2' containing [COSIMA's regional-mom6 
 
 I ran the seamount experiment previously to give me the `ocean_geometry.nc` and `Initial_state.nc` files that are useful for comparing the format with the modified inputs. 
 
+Define the home directory:
+```
+path = '\scratch\gpfs\'
+```
+
 ## Grid setup
 ### Topography file `topog.nc`
 From the `neptune_grid.nc` file, there is already a depth variable `h` that we can use to extract the `topog.nc` file for the `INPUT` directory. All we have to do is open the file and rename some coordinates, and then it can be read by MOM6.
 ```
-ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_grid.nc")
+ds = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_grid.nc")
 ds = ds.rename_dims({'xi_rho':'nx','eta_rho':'ny'})               # Name dimensions same as in topog.nc file
 topog = ds.h.isel(nx=slice(1,-1),ny=slice(1,-1)).rename('depth')  # Crop edges to match MOM6 grid
-topog.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")
+topog.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")
 ```
 After producing `topog.nc`, we must also change `MOM_input` parameters like so:
 ```
@@ -37,14 +42,14 @@ This setting is read by the [mom_state_initalization](https://ncar.github.io/MOM
  
 Using the initial conditions file from NEPTUNE `neptune_init.nc`, we can translate the ROMS S-coordinate stretching curves at W-points `Cs_w` to an initial interface height `eta` for MOM6 in Python:
 ```
-ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # Initialization in NEPTUNE
-topog = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # Topography file, generated above
+ds = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # Initialization in NEPTUNE
+topog = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # Topography file, generated above
 
 eta = (topog.depth*np.abs(ds.Cs_w))   # Cs_w is normalized interface height from -1 to 0, take absolute value
 eta = eta.rename({'s_w':'nz'})        # Rename the coordinates
 eta = eta.to_dataset(name='eta')      # Name the variable, MOM6 is expecting 'eta'
 eta = eta.transpose('nz','ny','nx')   # Switch order of dimensions since MOM6 is expecting [nz,ny,nx]
-eta.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/thickness.nc")
+eta.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/thickness.nc")
 ```
 The code above produces a file `thickness.nc` with one variable `eta` and is located in the INPUT folder so it can be read by MOM6. 
 
@@ -61,11 +66,11 @@ where `sigma.nc` is a file containing a variable `Layer` which has dimensions `N
 
 We use the NEPTUNE coordinates `Cs_r` which are the nondimensional S-coordinate stretching curves at RHO-points. In Python, we can produce `layer.nc`:
 ```
-ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # initialization in NEPTUNE
+ds = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # initialization in NEPTUNE
 
 layer = (np.abs(ds.Cs_r))                                   # Cs_r is normalized layer height from -1 to 0, take absolute value
 layer = layer[::-1].rename({'s_rho':'nk'}).rename('Layer')  # Rename vertical coordinate and variable name
-layer.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/layer.nc")
+layer.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/layer.nc")
 ```
 
 
@@ -91,12 +96,12 @@ More info can be found in the [mom_state_initialization](https://ncar.github.io/
 
 The actual `initial_TS.nc` file comes from `neptune_init.nc`, which we can modify in Python:
 ```
-ds = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc")
+ds = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc")
 
 TS = ds[['temp','salt']]
 TS = TS.rename({'s_rho':'nz','eta_rho':'ny','xi_rho':'nx'})           # Rename the coordinates
 TS = TS.isel(nx=slice(1,-1),ny=slice(1,-1),nz=slice(None, None, -1))  # Crop edges, reverse order of vertical
-TS.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/initial_TS.nc")
+TS.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/initial_TS.nc")
 ```
 
 ### Random wind surface forcing `surface_frc.nc`
@@ -111,13 +116,13 @@ Here, our `data_table` entries show that the wind stress surface forcing variabl
 
 In Python, we must then modify `neptune_frc.nc` to produce `surface_forcing.nc` with the format that MOM6 is looking for. Instead of building from scratch, we can adapt the output `prog.nc` from the original seamount experiment run, which has the same format.
 ```
-surface_frc = xr.open_dataset("/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_frc.nc")
+surface_frc = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_frc.nc")
 surface_frc = surface_frc[["sustr","svstr"]]
 surface_frc = surface_frc.rename({'xi_rho':'xh','eta_rho':'yh','xi_u':'xq','eta_v':'yq'})
 
 surface_frc['frc_time'] = xr.date_range(start=cftime.DatetimeJulian(1,1,1,1,0,0,0), periods=surface_frc.frc_time.size, freq="D", use_cftime=True, calendar="cftime.DatetimeJulian")
 surface_frc = surface_frc.rename({'frc_time':'time'})
-surface_frc.to_netcdf("/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc",unlimited_dims='time',encoding={"time": {"dtype": "double"}})  
+surface_frc.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc",unlimited_dims='time',encoding={"time": {"dtype": "double"}})  
 ```
 > Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points, [thread here with the same question](https://bb.cgd.ucar.edu/cesm/threads/ocean_only-configuration-of-regional-mom6-reads-atmospheric-forcing-only-at-initial-time.7043/). 
 
