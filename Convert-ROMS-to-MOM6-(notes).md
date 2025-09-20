@@ -51,7 +51,7 @@ The code above produces a file `thickness.nc` with one variable `eta` and is loc
 > Unclear to me why there is a 'WARNING from PE 0: Thickness initial conditions are inconsistent with topography in 80 places.' try to resolve but by inspection looks ok? need to compare with standard 'seamount' configuration for errors
 
 
-### Setting layer coordinates `sigma.nc`
+### Setting layer coordinates `layer_coord.nc`
 The coordinates are initially configured via a given temperature and salinity range. We can change this setting in `MOM_input`:
 ```
 COORD_CONFIG = "file"   ! Change from "ts_range"
