@@ -18,7 +18,9 @@ If you wish to compile an **ocean_only** configuration of MOM6, you can run the 
 ```
 However, if you wish to run another configuration, e.g., **ocean_ice_bgc**, you must change the variable `clab` in Line 45 in the compilation script (`compile_mom6.sh`) to the desired configuration before running.
 
-![image](https://github.com/user-attachments/assets/65a0934c-83f3-45a7-879f-c4ca3a6851c2)
+```
+clab = 'ocean_only' # only three options: ocean_ice_bgc, ocean_ice, ocean_only
+```
 
 For me, the compilation took ~10 minutes. If the model has compiled successfully, you should get an executable called `ocean_only` at this directory: `/MOM6-examples/build/intel/ocean_ice_bgc/repro/`. 
 
@@ -76,9 +78,13 @@ srun ../../build/intel/ocean_only/repro/ocean_only
 ```
 The first few lines specify the number of processors (8), the memory (8 GB), and the estimated time it takes to run (10 minutes-- realistically, less). To know how much memory and time to specify, you can guesstimate (my approach, sometimes faulty) or run a [scaling analysis](https://researchcomputing.princeton.edu/support/knowledge-base/scaling-analysis). However, the number of processors _must be consistent_ with the grid layout of the model, specified in the `MOM_input` file. 
 
-![image](https://github.com/user-attachments/assets/dc19bbb9-6b8d-4c31-bfa9-652286e5501e)
+```
+LAYOUT = 2,4  ! Processor layout that was actually used
+```
 
 In the `MOM_input` file of the double-gyre experiment, we see the layout is `2, 4`, which means the number of processors must be 2x4=8. Alternatively, you can change the layout to whatever size you want to match the number of processors you wish to use. 
+
+> For particularly memory-intensive model runs, you may also have to adjust the `domains_stack_size` under `&fms_nml` in the `input.nml` file to a larger number. Otherwise, you may get the error `MPP_DO_GLOBAL_FIELD user stack overflow: call mpp_domains_set_stack_size(******) from all PEs.`
 
 The rest of the slurm script is loading the appropriate libraries for running the executable. The final two lines create the `RESTART` directory, where the files to restart the model will be located, and run the `ocean_only` executable. 
 
