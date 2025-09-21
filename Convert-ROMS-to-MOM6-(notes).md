@@ -122,6 +122,7 @@ surface_frc = surface_frc.rename({'xi_rho':'xh','eta_rho':'yh','xi_u':'xq','eta_
 
 surface_frc['frc_time'] = xr.date_range(start=cftime.DatetimeJulian(1,1,1,1,0,0,0), periods=surface_frc.frc_time.size, freq="D", use_cftime=True, calendar="cftime.DatetimeJulian")
 surface_frc = surface_frc.rename({'frc_time':'time'})
+surface_frc = surface_frc.isel(xh=slice(1,-1),yh=slice(1,-1)) # Crop to MOM6 grid
 surface_frc.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc",unlimited_dims='time',encoding={"time": {"dtype": "double"}})  
 ```
 > Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points, [thread here with the same question](https://bb.cgd.ucar.edu/cesm/threads/ocean_only-configuration-of-regional-mom6-reads-atmospheric-forcing-only-at-initial-time.7043/). 
