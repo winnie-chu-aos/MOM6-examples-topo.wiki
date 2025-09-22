@@ -45,16 +45,13 @@ Using the initial conditions file from NEPTUNE `neptune_init.nc`, we can transla
 ds = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # Initialization in NEPTUNE
 topog = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/topog.nc")       # Topography file, generated above
 
-eta = (topog.depth*np.abs(ds.Cs_w))   # Cs_w is normalized interface height from -1 to 0, take absolute value
+eta = (topog.depth*ds.Cs_w[::-1])     # Cs_w is normalized interface height from -1 to 0, reverse order but keep postive upwards convention
 eta = eta.rename({'s_w':'nz'})        # Rename the coordinates
 eta = eta.to_dataset(name='eta')      # Name the variable, MOM6 is expecting 'eta'
 eta = eta.transpose('nz','ny','nx')   # Switch order of dimensions since MOM6 is expecting [nz,ny,nx]
 eta.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/thickness.nc")
 ```
 The code above produces a file `thickness.nc` with one variable `eta` and is located in the INPUT folder so it can be read by MOM6. 
-
-> Unclear to me why there is a 'WARNING from PE 0: Thickness initial conditions are inconsistent with topography in 80 places.' try to resolve but by inspection looks ok? need to compare with standard 'seamount' configuration for errors
-
 
 ### Setting layer coordinates `layer_coord.nc`
 The coordinates are initially configured via a given temperature and salinity range. We can change this setting in `MOM_input`:
