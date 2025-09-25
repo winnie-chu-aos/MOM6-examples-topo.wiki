@@ -53,21 +53,36 @@ eta.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/thicknes
 ```
 The code above produces a file `thickness.nc` with one variable `eta` and is located in the INPUT folder so it can be read by MOM6. 
 
-### Setting layer coordinates `layer_coord.nc`
-The coordinates are initially configured via a given temperature and salinity range. We can change this setting in `MOM_input`:
+### Setting layer coordinates
+The coordinates are initially configured via a given temperature and salinity range. We can change this setting in `MOM_input` to use the Arbitrary Lagrangian-Eulerian (ALE) for vertical remapping:
 ```
-COORD_CONFIG = "file"   ! Change from "ts_range"
-COORD_FILE = "layer.nc" ! Must add this parameter 
+COORD_CONFIG = "ALE"    ! Change from "ts_range"
+ALE_COORDINATE_CONFIG = "PARAM"  
+ALE_RESOLUTION = 0.00018696, 0.00056141, 0.00093742, 0.00131602, 0.00169826,&
+       0.00208515, 0.00247773, 0.00287698, 0.00328391, 0.00369949,&
+       0.00412467, 0.00456038, 0.00500751, 0.00546691, 0.00593939,&
+       0.00642572, 0.00692658, 0.00744258, 0.00797426, 0.00852206,&
+       0.0090863 , 0.00966715, 0.01026468, 0.01087874, 0.01150905,&
+       0.01215506, 0.01281604, 0.01349097, 0.01417856, 0.0148772 ,&
+       0.01558496, 0.01629953, 0.01701822, 0.01773792, 0.0184551 ,&
+       0.01916577, 0.01986546, 0.02054926, 0.02121175, 0.02184707,&
+       0.02244893, 0.02301062, 0.02352506, 0.02398491, 0.02438262,&
+       0.02471052, 0.02496098, 0.02512656, 0.02520014, 0.02517515,&
+       0.02504576, 0.02480709, 0.02445546, 0.02398861, 0.02340592,&
+       0.02270865, 0.02190004, 0.02098553, 0.0199728 , 0.01887176,&
+       0.01769452, 0.01645523, 0.01516977, 0.01385545, 0.01253055,&
+       0.01121377, 0.00992365, 0.00867796, 0.00749303, 0.00638318,&
+       0.00536018, 0.00443286, 0.00360682, 0.00288433, 0.00226446,&
+       0.00174329, 0.00131435, 0.00096918, 0.00069797, 0.00049017
 ```
-where `sigma.nc` is a file containing a variable `Layer` which has dimensions `NK`, the number of vertical layers in the model. More info can be found in the [mom_coord_initialization](https://ncar.github.io/MOM6/APIs/MOM__coord__initialization_8F90.html) module API.
+`ALE_RESOLUTION` is a list of the vertical difference in the nondimensional interface fractions of the water column depth, calculated below. More info can be found in the [mom_coord_initialization](https://ncar.github.io/MOM6/APIs/MOM__coord__initialization_8F90.html) module API.
 
-We use the NEPTUNE coordinates `Cs_r` which are the nondimensional S-coordinate stretching curves at RHO-points. In Python, we can produce `layer.nc`:
+We use the NEPTUNE coordinates `Cs_w` which are the nondimensional S-coordinate stretching curves at W-points (essentially, interface height expressed as a fraction of the water column depth). In Python, we can calculate the thickness of these layers to put into `MOM_INPUT`:
 ```
 ds = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_init.nc") # initialization in NEPTUNE
 
-layer = (np.abs(ds.Cs_r))                                   # Cs_r is normalized layer height from -1 to 0, take absolute value
-layer = layer[::-1].rename({'s_rho':'nk'}).rename('Layer')  # Rename vertical coordinate and variable name
-layer.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/layer.nc")
+ALE_RESOLUTION = (np.abs(ds.Cs_r[::-1])).diff('s_w')  # Cs_w is interface height from -1 to 0, take absolute value, reverse, and take vert diff
+print(ALE_RESOLUTION)
 ```
 
 
@@ -125,3 +140,11 @@ surface_frc.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/
 > Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points, [thread here with the same question](https://bb.cgd.ucar.edu/cesm/threads/ocean_only-configuration-of-regional-mom6-reads-atmospheric-forcing-only-at-initial-time.7043/). 
 
 We also do not have to include the other forcing variables in `neptune_frc.nc` since they are all set to 0. 
+
+## Other settings + parameterizations
+In `MOM_input`, we modified:
+```
+USE_KPP = True              ! Change from False, turn on KPP parameterization
+BUOY_CONFIG = "zero"        ! Necessary to run with KPP
+REMAPPING_SCHEME = "PPM_H4" ! Works better than PPM_IH4 for thin layers (no matrix inversion)
+```
