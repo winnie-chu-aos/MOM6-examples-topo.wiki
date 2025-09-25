@@ -12,6 +12,17 @@ path = '\scratch\gpfs\'
 ```
 
 ## Grid setup
+
+### Horizontal grid
+In `MOM_input`, we must change the grid spacing and domain size:
+```
+NIGLOBAL = 500
+NJGLOBAL = 250 
+LAYOUT = 4, 2     # Processor layout
+LENLAT = 1000.0   # 1000 km in y-direction
+LENLON = 2000.0   # 2000 km in x-direction
+```
+
 ### Topography file `topog.nc`
 From the `neptune_grid.nc` file, there is already a depth variable `h` that we can use to extract the `topog.nc` file for the `INPUT` directory. All we have to do is open the file and rename some coordinates, and then it can be read by MOM6.
 ```
