@@ -18,9 +18,9 @@ In `MOM_input`, we must change the grid spacing and domain size:
 ```
 NIGLOBAL = 500
 NJGLOBAL = 250 
-LAYOUT = 4, 2     # Processor layout
-LENLAT = 1000.0   # 1000 km in y-direction
-LENLON = 2000.0   # 2000 km in x-direction
+LAYOUT = 4, 2     ! Processor layout
+LENLAT = 1000.0   ! 1000 km in y-direction
+LENLON = 2000.0   ! 2000 km in x-direction
 ```
 
 ### Topography file `topog.nc`
@@ -128,16 +128,21 @@ TS.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/initial_T
 ```
 
 ### Random wind surface forcing `surface_frc.nc`
-Rather than manually specifying each of the filenames and variables in `MOM_input`, we can simply create a new file called `data_table` which will contain the same information conveniently in a single line:
+We can specify the wind forcing in `MOM_input` like so:
 ```
-“ATM”, “tau_x”, “sustr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
-“ATM”, “tau_y”, “svstr”, “./INPUT/surface_forcing.nc”, “bilinear”, 1.0
+VARIABLE_WINDS = True           ! Winds vary in time
+WIND_CONFIG = "file"            ! Get winds from forcing file
+WIND_FILE = "surface_frc.nc"    ! Surface forcing file
+WINDSTRESS_X_VAR = "sustr"      ! Must add this parameter, surface u-momentum stress [N/m^2]
+WINDSTRESS_Y_VAR = "svstr"      ! Must add this parameter, surface v-momentum stress [N/m^2]
+VARIABLE_BUOYFORCE = False      ! Surface buoyancy forcing does not vary in time
+BUOY_CONFIG = "zero"            ! No surface buoyancy forcing
+WIND_FILE_DAYS_PER_RECORD = 1   ! Wind forcing is daily, so 1 day of wind stress per time level in WIND_FILE
 ```
-with details on the format in the [MOM6 documentation](https://mom6.readthedocs.io/en/main/forcing.html). 
 
-Here, our `data_table` entries show that the wind stress surface forcing variables `tau_x` and `tau_y` can be found under the names `sustr` and `svstr`, respectively, in the `surface_forcing.nc` file. To know which forcing variables MOM6 accepts, go to the [flux_exchange page](https://github.com/NOAA-GFDL/FMScoupler/blob/f4782c2c033df086eeac29fbbefb4a0bdac1649f/full/flux_exchange.F90). 
+Here, we tell the model that the wind stress surface forcing variables `tau_x` and `tau_y` can be found under the names `sustr` and `svstr`, respectively, in the `surface_frc.nc` file. There is no prescribed surface buoyancy forcing, so we can leave those as-is. 
 
-In Python, we must then modify `neptune_frc.nc` to produce `surface_forcing.nc` with the format that MOM6 is looking for. Instead of building from scratch, we can adapt the output `prog.nc` from the original seamount experiment run, which has the same format.
+In Python, we must then modify `neptune_frc.nc` to produce `surface_frc.nc` with the format that MOM6 is looking for. We need to make sure that we crop `xi_rho` and `eta_rho` to match the MOM6 grid, which has velocity coordinates on the domain borders, and to have the `surface_frc` date range match `date_init = 1,1,1,0,0,0` from `input.nml`. 
 ```
 surface_frc = xr.open_dataset(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/NEPTUNE/neptune_frc.nc")
 surface_frc = surface_frc[["sustr","svstr"]]
