@@ -1,10 +1,5 @@
-Created a new environment called 'regional2' containing [COSIMA's regional-mom6 package](https://github.com/COSIMA/regional-mom6) for converting the ROMS input into MOM6 format.
-
-> Had trouble with using `conda install conda-forge::regional-mom6` because it was taking too long to resolve dependencies for a blank environment... but the `pip` installation worked for me! 
-> Had to also `pip install ipykernel matplotlib mkl` in order for it to work with Jupyter notebook + so we can plot
-> Did not end up using these packages, since ours was in Cartesian so easier to convert
-
-I ran the seamount experiment previously to give me the `ocean_geometry.nc` and `Initial_state.nc` files that are useful for comparing the format with the modified inputs. 
+**Some notes:**
+Here are the changes I made to configure the seamount experiment to work with the ROMS NEPTUNE setup. I ran the seamount experiment previously to give me the `ocean_geometry.nc` and `Initial_state.nc` files that are useful for comparing the format with the modified inputs. As a general rule of thumb, the `MOM_parameter_doc.all` file lists all the options we can use to configure the model. 
 
 Define the home directory:
 ```
@@ -140,7 +135,7 @@ BUOY_CONFIG = "zero"            ! No surface buoyancy forcing
 WIND_FILE_DAYS_PER_RECORD = 1   ! Wind forcing is daily, so 1 day of wind stress per time level in WIND_FILE
 ```
 
-Here, we tell the model that the wind stress surface forcing variables `tau_x` and `tau_y` can be found under the names `sustr` and `svstr`, respectively, in the `surface_frc.nc` file. There is no prescribed surface buoyancy forcing, so we can leave those as-is. 
+Here, we tell the model that the wind stress surface forcing variables `tau_x` and `tau_y` can be found under the names `sustr` and `svstr`, respectively, in the `surface_frc.nc` file. There is no prescribed surface buoyancy forcing, so we can leave those as-is.
 
 In Python, we must then modify `neptune_frc.nc` to produce `surface_frc.nc` with the format that MOM6 is looking for. We need to make sure that we crop `xi_rho` and `eta_rho` to match the MOM6 grid, which has velocity coordinates on the domain borders, and to have the `surface_frc` date range match `date_init = 1,1,1,0,0,0` from `input.nml`. 
 ```
@@ -153,7 +148,7 @@ surface_frc = surface_frc.rename({'frc_time':'time'})
 surface_frc = surface_frc.isel(xh=slice(1,-1),yh=slice(1,-1),xq=slice(0,-1),yq=slice(0,-1)) # Crop to MOM6 grid
 surface_frc.to_netcdf(path+"/MOM6-examples-topo/ocean_only/seamount/sigma/INPUT/surface_frc.nc",unlimited_dims='time',encoding={"time": {"dtype": "double"}})  
 ```
-> Weirdly we had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points, [thread here with the same question](https://bb.cgd.ucar.edu/cesm/threads/ocean_only-configuration-of-regional-mom6-reads-atmospheric-forcing-only-at-initial-time.7043/). 
+> We had to crop the velocity coordinates to be the same size as the tracer... I would've expected the velocity coordinates to be 1 larger, i.e., 41 and 3 instead of 40 and 2 tracer points, [thread here with the same question](https://bb.cgd.ucar.edu/cesm/threads/ocean_only-configuration-of-regional-mom6-reads-atmospheric-forcing-only-at-initial-time.7043/). 
 
 We also do not have to include the other forcing variables in `neptune_frc.nc` since they are all set to 0. 
 
