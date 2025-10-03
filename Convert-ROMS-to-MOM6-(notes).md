@@ -1,5 +1,7 @@
 **Some notes:**
-Here are the changes I made to configure the seamount experiment to match the ROMS NEPTUNE setup (branch `setup`). I ran the seamount experiment previously to give me the `ocean_geometry.nc` and `Initial_state.nc` files that are useful for comparing the format with the modified inputs. As a general rule of thumb, the `MOM_parameter_doc.all` file lists all the options we can use to configure the model. 
+Here are the changes I made to configure the seamount experiment to match the ROMS NEPTUNE setup (branch `setup`). I ran the seamount experiment previously to give me the `ocean_geometry.nc` and `Initial_state.nc` files that are useful for comparing the format with the modified inputs. The code is set to format three files from the NEPTUNE configuration: `neptune_grid.nc`, `neptune_init.nc`, and `neptune_frc.nc`. 
+
+As a general rule of thumb, the `MOM_parameter_doc.all` file lists all the options we can use to configure the model. 
 
 All the Python code I used to modify/generate the input files can be found in [this Jupyter notebook](https://github.com/winnie-chu-aos/MOM6-examples-topo/blob/setup/ocean_only/seamount/sigma/NEPTUNE/neptune-conversion.ipynb). 
 
@@ -33,8 +35,6 @@ After producing `topog.nc`, we must also change `MOM_input` parameters like so:
 TOPO_CONFIG = "file"   ! Change from "seamount"
 TOPO_FILE = "topog.nc" ! Must add this parameter
 ```
-Note: for now the `topog.nc` I'm using is not a seamount but cropped (slightly sloping) because I need to modify the input files before I can run the model with the matching coordinates. Otherwise I get an MPI error because the grids are not matched. Need to consult [CEFI wiki](https://cefi-regional-mom6.readthedocs.io/en/latest/RunNWA12.html) to change `mask_table` for consistency with new grid. 
-
 
 ### Vertical resolution `thickness.nc`
 Since we are already working in the `sigma` configuration of the seamount experiment, we only need to change the vertical resolution, which is located in `MOM_input`:
