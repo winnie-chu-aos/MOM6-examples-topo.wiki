@@ -161,6 +161,8 @@ USE_KPP = True              ! Change from False, turn on KPP parameterization
 BUOY_CONFIG = "zero"        ! Necessary to run with KPP
 REMAPPING_SCHEME = "PPM_H4" ! Works better than PPM_IH4 for thin layers (no matrix inversion)
 MIN_THICKNESS = 0.001       ! Change from 0.1 m, since layers are thinner
+DRHO_DT = -0.2              ! Restore to default
+DRHO_DS = 0.8               ! Restore to default
 ```
 and for larger processor layouts, we also had to change a namelist parameter in `input.nml`:
 ```
