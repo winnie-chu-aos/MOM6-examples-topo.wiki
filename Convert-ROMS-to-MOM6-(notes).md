@@ -182,3 +182,7 @@ For larger processor layouts, we also had to change a namelist parameter in `inp
          domains_stack_size = 8000000
 ```
 to prevent the model from crashing. 
+
+### To-do list:
+1. Do tests for hydrostatic consistency
+2. Check parameter values
