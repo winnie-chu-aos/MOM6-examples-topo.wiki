@@ -163,6 +163,8 @@ REMAPPING_SCHEME = "PPM_H4" ! Works better than PPM_IH4 for thin layers (no matr
 MIN_THICKNESS = 0.001       ! Change from 0.1 m, since layers are thinner
 DRHO_DT = -0.2              ! Restore to default
 DRHO_DS = 0.8               ! Restore to default
+DT = 700.0                  ! For model stability
+DT_FORCING = 1400.0         ! For model stability
 ```
 and tuned these parameters to get a similar output to ROMS:
 ```
