@@ -1,4 +1,5 @@
 **Some notes:**
+
 Here are the changes I made to configure the seamount experiment to match the ROMS NEPTUNE setup (branch `setup`). I ran the seamount experiment previously to give me the `ocean_geometry.nc` and `Initial_state.nc` files that are useful for comparing the format with the modified inputs. The code is set to format three files from the NEPTUNE configuration: `neptune_grid.nc`, `neptune_init.nc`, and `neptune_frc.nc`. 
 
 As a general rule of thumb, the `MOM_parameter_doc.all` file lists all the options we can use to configure the model. 
