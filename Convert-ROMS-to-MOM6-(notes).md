@@ -164,7 +164,12 @@ MIN_THICKNESS = 0.001       ! Change from 0.1 m, since layers are thinner
 DRHO_DT = -0.2              ! Restore to default
 DRHO_DS = 0.8               ! Restore to default
 ```
-and for larger processor layouts, we also had to change a namelist parameter in `input.nml`:
+and tuned these parameters to get a similar output to ROMS:
+```
+HMIX_FIXED = 200.0          ! Change from 20.0 to get a lower vertical viscosity at the surface
+CDRAG = 0.02                ! Change from 0.003 to get a larger vertical viscosity at the BBL
+```
+For larger processor layouts, we also had to change a namelist parameter in `input.nml`:
 ```
 &fms_nml
          domains_stack_size = 8000000
