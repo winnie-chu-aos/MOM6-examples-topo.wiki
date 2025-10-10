@@ -163,16 +163,22 @@ REMAPPING_SCHEME = "PPM_H4" ! Works better than PPM_IH4 for thin layers (no matr
 MIN_THICKNESS = 0.001       ! Change from 0.1 m, since layers are thinner
 DRHO_DT = -0.2              ! Restore to default
 DRHO_DS = 0.8               ! Restore to default
-DT = 700.0                  ! For model stability
-DT_FORCING = 1400.0         ! For model stability
 ```
-and tuned these parameters to get a similar output to ROMS:
+In `MOM_override` (where you can change `MOM_input` parameters and keep track of changes more easily during testing), we tuned some parameters to get solutions closer to the ROMS output. 
 ```
-HMIX_FIXED = 200.0          ! Change from 20.0 to get a lower vertical viscosity at the surface
-CDRAG = 0.02                ! Change from 0.003 to get a larger vertical viscosity at the BBL
+! Avoid time-stepping issues
+#override DT = 700.0
+#override DT_FORCING = 1400.0
+
+! Tuning to get similar to ROMS
+#override HMIX_FIXED = 200.0  ! Change from 20.0 to get a smaller vertical viscosity at the surface
+#override CDRAG = 0.02        ! Change from 0.003 to get a larger vertical viscosity at the BBL
 ```
+Further analysis must be done to ensure these are reasonable values. 
+
 For larger processor layouts, we also had to change a namelist parameter in `input.nml`:
 ```
 &fms_nml
          domains_stack_size = 8000000
 ```
+to prevent the model from crashing. 
